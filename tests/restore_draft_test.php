@@ -45,8 +45,10 @@ final class restore_draft_test extends \advanced_testcase {
             ['activity' => 'page', 'title' => 'Page', 'instructions' => 'A', 'cmid' => 11, 'status' => 'created'],
             ['activity' => 'forum', 'title' => 'Forum', 'instructions' => 'B', 'cmid' => 12, 'status' => 'created'],
         ];
-        $restored = restore_draft::decode(json_encode($state, JSON_THROW_ON_ERROR),
-            static fn(int $id, string $type): int => $id === 11 && $type === 'page' ? 501 : 0);
+        $restored = restore_draft::decode(
+            json_encode($state, JSON_THROW_ON_ERROR),
+            static fn(int $id, string $type): int => $id === 11 && $type === 'page' ? 501 : 0
+        );
         $this->assertSame($state['description'], $restored['description']);
         $this->assertSame($state['items'], $restored['items']);
         $this->assertSame(501, $restored['history'][0]['cmid']);

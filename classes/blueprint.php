@@ -24,9 +24,9 @@
 
 namespace local_coursestudio;
 
-defined('MOODLE_INTERNAL') || die();
-
-/** Input limits shared by manual authoring, AI generation and course creation. */
+/**
+ * Input limits shared by manual authoring, AI generation and course creation.
+ */
 final class blueprint {
     /** @var int Maximum number of wizard course units. */
     public const MAXUNITS = 12;
@@ -107,8 +107,11 @@ final class blueprint {
         }
         $value = trim(str_replace(["\r\n", "\r"], "\n", $value));
         if (($required && $value === '') || \core_text::strlen($value) > $limit) {
-            throw new \InvalidArgumentException(get_string('textlimit', 'local_coursestudio',
-                (object) ['label' => $label, 'limit' => $limit]));
+            throw new \InvalidArgumentException(get_string(
+                'textlimit',
+                'local_coursestudio',
+                (object) ['label' => $label, 'limit' => $limit]
+            ));
         }
         return $value;
     }
@@ -155,10 +158,17 @@ final class blueprint {
      */
     public static function validate(array $draft): array {
         $result = [
-            'title' => self::text($draft['title'] ?? '', 254,
-                get_string('validation_course_title', 'local_coursestudio')),
-            'summary' => self::text($draft['summary'] ?? '', 6000,
-                get_string('validation_course_introduction', 'local_coursestudio'), false),
+            'title' => self::text(
+                $draft['title'] ?? '',
+                254,
+                get_string('validation_course_title', 'local_coursestudio')
+            ),
+            'summary' => self::text(
+                $draft['summary'] ?? '',
+                6000,
+                get_string('validation_course_introduction', 'local_coursestudio'),
+                false
+            ),
             'units' => [],
         ];
         $units = $draft['units'] ?? null;
@@ -187,17 +197,35 @@ final class blueprint {
                 );
             }
             $result['units'][] = [
-                'title' => self::text($unit['title'] ?? '', 254,
-                    get_string('validation_unit_title', 'local_coursestudio', $number)),
-                'outcomes' => self::text($unit['outcomes'] ?? '', 2500,
-                    get_string('validation_unit_outcomes', 'local_coursestudio', $number), false),
-                'lesson' => self::text($unit['lesson'] ?? '', 14000,
-                    get_string('validation_unit_lesson', 'local_coursestudio', $number)),
-                'practice' => self::text($unit['practice'] ?? '', 5000,
-                    get_string('validation_unit_practice', 'local_coursestudio', $number), false),
+                'title' => self::text(
+                    $unit['title'] ?? '',
+                    254,
+                    get_string('validation_unit_title', 'local_coursestudio', $number)
+                ),
+                'outcomes' => self::text(
+                    $unit['outcomes'] ?? '',
+                    2500,
+                    get_string('validation_unit_outcomes', 'local_coursestudio', $number),
+                    false
+                ),
+                'lesson' => self::text(
+                    $unit['lesson'] ?? '',
+                    14000,
+                    get_string('validation_unit_lesson', 'local_coursestudio', $number)
+                ),
+                'practice' => self::text(
+                    $unit['practice'] ?? '',
+                    5000,
+                    get_string('validation_unit_practice', 'local_coursestudio', $number),
+                    false
+                ),
                 'activities' => self::activities($activities),
-                'discussion' => self::text($unit['discussion'] ?? '', 3000,
-                    get_string('validation_unit_discussion', 'local_coursestudio', $number), false),
+                'discussion' => self::text(
+                    $unit['discussion'] ?? '',
+                    3000,
+                    get_string('validation_unit_discussion', 'local_coursestudio', $number),
+                    false
+                ),
             ];
         }
         return $result;
@@ -211,14 +239,18 @@ final class blueprint {
      * @return array
      */
     public static function from_ai(string $text, int $count): array {
-        $text = preg_replace('/\A\s*```(?:json)?\s*(.*?)\s*```\s*\z/is', '$1', $text);
+        $text = preg_replace('/\A\s*\x60{3}(?:json)?\s*(.*?)\s*\x60{3}\s*\z/is', '$1', $text);
         $data = json_decode($text, true, 16, JSON_THROW_ON_ERROR);
         if (!is_array($data)) {
-            throw new \InvalidArgumentException(get_string('legacy_the_ai_response_did_not_contain_a_course_draf', 'local_coursestudio'));
+            throw new \InvalidArgumentException(
+                get_string('legacy_the_ai_response_did_not_contain_a_course_draf', 'local_coursestudio')
+            );
         }
         $draft = self::validate($data);
         if (count($draft['units']) !== $count) {
-            throw new \InvalidArgumentException(get_string('legacy_the_ai_returned_a_different_number_of_units_t', 'local_coursestudio'));
+            throw new \InvalidArgumentException(
+                get_string('legacy_the_ai_returned_a_different_number_of_units_t', 'local_coursestudio')
+            );
         }
         return $draft;
     }

@@ -26,8 +26,6 @@ namespace local_coursestudio\local;
 
 use local_coursestudio\blueprint;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Persistent, private section drafts. Callers must check course access.
  */

@@ -24,9 +24,9 @@
 
 namespace local_coursestudio;
 
-defined('MOODLE_INTERNAL') || die();
-
-/** Builds a hidden course using Moodle core APIs. */
+/**
+ * Builds a hidden course using Moodle core APIs.
+ */
 final class course_builder {
     /** @var string[] Required permissions for the new-course wizard. */
     public const REQUIRED_CAPABILITIES = [
@@ -63,11 +63,15 @@ final class course_builder {
 
         $lock = \core\lock\lock_config::get_lock_factory('local_coursestudio')->get_lock('create_course', 10);
         if (!$lock) {
-            throw new \InvalidArgumentException(get_string('legacy_another_course_is_being_created_try_again_sho', 'local_coursestudio'));
+            throw new \InvalidArgumentException(
+                get_string('legacy_another_course_is_being_created_try_again_sho', 'local_coursestudio')
+            );
         }
         try {
             if ($DB->record_exists('course', ['shortname' => $shortname])) {
-                throw new \InvalidArgumentException(get_string('legacy_that_short_name_is_already_in_use_enter_a_dif', 'local_coursestudio'));
+                throw new \InvalidArgumentException(
+                    get_string('legacy_that_short_name_is_already_in_use_enter_a_dif', 'local_coursestudio')
+                );
             }
 
             $transaction = $DB->start_delegated_transaction();
@@ -192,8 +196,10 @@ final class course_builder {
         foreach ($items as $item) {
             $type = $item['activity'];
 
-            if (!in_array($type, ['page', 'forum', 'label'], true)
-                    || !isset($catalog[$type])) {
+            if (
+                !in_array($type, ['page', 'forum', 'label'], true)
+                    || !isset($catalog[$type])
+            ) {
                 throw new \InvalidArgumentException(
                     get_string('legacy_this_activity_requires_moodle_setup', 'local_coursestudio')
                 );
@@ -247,12 +253,10 @@ final class course_builder {
                 }
 
                 $transaction->allow_commit();
-
             } catch (\Throwable $error) {
                 $transaction->rollback($error);
                 throw $error;
             }
-
         } finally {
             $lock->release();
         }

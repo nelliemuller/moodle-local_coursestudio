@@ -81,10 +81,14 @@ if (data_submitted()) {
     try {
         if ($action === 'acceptpolicy') {
             if (!$hasai) {
-                throw new InvalidArgumentException(get_string('legacy_moodle_has_no_enabled_provider_for_generate_t', 'local_coursestudio'));
+                throw new InvalidArgumentException(
+                    get_string('legacy_moodle_has_no_enabled_provider_for_generate_t', 'local_coursestudio')
+                );
             }
             if (!$acceptedpolicy && !manager::user_policy_accepted($USER->id, $categorycontext->id)) {
-                throw new InvalidArgumentException(get_string('legacy_moodle_could_not_save_your_ai_policy_acceptan', 'local_coursestudio'));
+                throw new InvalidArgumentException(
+                    get_string('legacy_moodle_could_not_save_your_ai_policy_acceptan', 'local_coursestudio')
+                );
             }
             redirect($url);
         } else if ($action === 'build') {
@@ -165,8 +169,11 @@ if (data_submitted()) {
 
                 $draft['units'][] = $unit;
             }
-            $shortname = blueprint::text($shortname, 100,
-                get_string('validation_course_short_name', 'local_coursestudio'));
+            $shortname = blueprint::text(
+                $shortname,
+                100,
+                get_string('validation_course_short_name', 'local_coursestudio')
+            );
             foreach ($draft['units'] as $unit) {
                 foreach ($unit['activities'] as $item) {
                     if (!isset($catalog[$item['activity']])) {
@@ -192,7 +199,10 @@ if (data_submitted()) {
                 throw $exception;
             }
             $nextpage = $plan ? '/local/coursestudio/activities.php' : '/course/view.php';
-            redirect(new moodle_url($nextpage, ['id' => $course->id] + ($plan ? ['section' => array_key_first($plan)] : [])), get_string('created', 'local_coursestudio'));
+            redirect(
+                new moodle_url($nextpage, ['id' => $course->id] + ($plan ? ['section' => array_key_first($plan)] : [])),
+                get_string('created', 'local_coursestudio')
+            );
         } else {
             $unitcount = required_param('unitcount', PARAM_INT);
             if ($unitcount < 1 || $unitcount > blueprint::MAXUNITS) {
@@ -210,7 +220,26 @@ if (data_submitted()) {
                 $prompt = <<<PROMPT
 Design a complete Moodle course draft from the brief below. Return a single valid JSON object.
 Use exactly this structure:
-{"title":"Course title","summary":"Learner introduction","units":[{"title":"Unit title","outcomes":"Observable outcomes","lesson":"Learner-facing explanation and worked examples","practice":"Instructions, a realistic task and criteria for checking the result","discussion":"A question and instructions for responding to a peer","activities":[{"activity":"Available activity code","title":"Activity title","instructions":"Learner-facing instructions"}]}]}
+{
+  "title": "Course title",
+  "summary": "Learner introduction",
+  "units": [
+    {
+      "title": "Unit title",
+      "outcomes": "Observable outcomes",
+      "lesson": "Learner-facing explanation and worked examples",
+      "practice": "Instructions, a realistic task and criteria for checking the result",
+      "discussion": "A question and instructions for responding to a peer",
+      "activities": [
+        {
+          "activity": "Available activity code",
+          "title": "Activity title",
+          "instructions": "Learner-facing instructions"
+        }
+      ]
+    }
+  ]
+}
 Return exactly $unitcount units and write in the language requested in the brief. Make the units progressively more challenging.
 Suggest zero to five additional activities per unit where educationally useful.
 Choose each activity's exact code from this list: $availableactivities.
@@ -303,10 +332,15 @@ foreach ($draft['units'] as $index => $unit) {
             $field('discussion' . $index, $str('legacy_discussion_prompt_optional'), $unit['discussion'], 3000, 3),
         ],
         'selectid' => $selectid,
-        'selecthtml' => html_writer::select($catalog, 'activitytypes' . $index . '[]',
-            array_values(array_unique($selectedtypes)), false, [
+        'selecthtml' => html_writer::select(
+            $catalog,
+            'activitytypes' . $index . '[]',
+            array_values(array_unique($selectedtypes)),
+            false,
+            [
                 'id' => $selectid, 'multiple' => 'multiple', 'class' => 'form-select mb-3',
-            ]),
+            ]
+        ),
         'details' => [],
     ];
     $PAGE->requires->js_call_amd('core/form-autocomplete', 'enhance', [

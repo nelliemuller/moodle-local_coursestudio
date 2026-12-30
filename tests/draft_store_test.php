@@ -27,14 +27,16 @@ namespace local_coursestudio;
 use local_coursestudio\local\draft_store;
 use local_coursestudio\privacy\provider;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
+ * Tests for durable user drafts, isolation, and privacy deletion.
+ *
  * @covers \local_coursestudio\local\draft_store
  * @covers \local_coursestudio\privacy\provider
  */
 final class draft_store_test extends \advanced_testcase {
-    /** Verify durable data, per-user isolation and optimistic locking. */
+    /**
+     * Verify durable data, per-user isolation and optimistic locking.
+     */
     public function test_persistent_isolated_draft_and_stale_revision(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course(['numsections' => 2]);
@@ -61,7 +63,9 @@ final class draft_store_test extends \advanced_testcase {
         }
     }
 
-    /** The same user's other sections and courses are independent. */
+    /**
+     * The same user's other sections and courses are independent.
+     */
     public function test_section_isolation_and_privacy_deletion(): void {
         global $DB;
         $this->resetAfterTest();
@@ -81,7 +85,9 @@ final class draft_store_test extends \advanced_testcase {
         $context = \context_course::instance($course->id);
         $this->assertContains($context->id, provider::get_contexts_for_userid($teacher->id)->get_contextids());
         provider::delete_data_for_user(new \core_privacy\local\request\approved_contextlist(
-            $teacher, 'local_coursestudio', [$context->id]
+            $teacher,
+            'local_coursestudio',
+            [$context->id]
         ));
         $this->assertFalse($DB->record_exists(draft_store::TABLE, ['userid' => $teacher->id]));
         $this->assertTrue($DB->record_exists(draft_store::TABLE, ['userid' => $other->id]));
@@ -89,7 +95,9 @@ final class draft_store_test extends \advanced_testcase {
         $this->assertFalse($DB->record_exists(draft_store::TABLE, ['courseid' => $course->id]));
     }
 
-    /** Earlier session plans retain repeated identical items but do not duplicate on subsequent imports. */
+    /**
+     * Earlier session plans retain repeated identical items but do not duplicate on subsequent imports.
+     */
     public function test_plan_import_is_idempotent(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course(['numsections' => 1]);

@@ -24,14 +24,16 @@
 
 namespace local_coursestudio;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
+ * Tests for native course activity creation and author permissions.
+ *
  * @covers \local_coursestudio\course_builder
  * @covers \local_coursestudio\activity_catalog
  */
 final class course_builder_test extends \advanced_testcase {
-    /** Check native hidden creation in the chosen section, including repeated module types. */
+    /**
+     * Check native hidden creation in the chosen section, including repeated module types.
+     */
     public function test_create_items_in_selected_section(): void {
         global $DB;
         $this->resetAfterTest();
@@ -54,7 +56,9 @@ final class course_builder_test extends \advanced_testcase {
         }
     }
 
-    /** Learners cannot create content through the builder. */
+    /**
+     * Learners cannot create content through the builder.
+     */
     public function test_student_cannot_create_items(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course(['numsections' => 1]);

@@ -25,20 +25,20 @@
 namespace local_coursestudio\privacy;
 
 use core_privacy\local\metadata\collection;
+use core_privacy\local\metadata\provider as metadata_provider;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\contextlist;
+use core_privacy\local\request\core_userlist_provider;
+use core_privacy\local\request\plugin\provider as plugin_provider;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use local_coursestudio\local\draft_store;
 
-defined('MOODLE_INTERNAL') || die();
-
-/** Privacy API implementation for private teacher drafts. */
-final class provider implements
-        \core_privacy\local\metadata\provider,
-        \core_privacy\local\request\plugin\provider,
-        \core_privacy\local\request\core_userlist_provider {
+/**
+ * Privacy API implementation for private teacher drafts.
+ */
+final class provider implements core_userlist_provider, metadata_provider, plugin_provider {
     /**
      * Describe data stored by the plugin.
      *

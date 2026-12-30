@@ -28,9 +28,9 @@ use core_ai\aiactions\generate_text;
 use core_ai\manager;
 use local_coursestudio\blueprint;
 
-defined('MOODLE_INTERNAL') || die();
-
-/** Generate plain-text, teacher-reviewed drafts through Moodle's AI subsystem. */
+/**
+ * Generate plain-text, teacher-reviewed drafts through Moodle's AI subsystem.
+ */
 final class ai_author {
     /**
      * Create validated drafts without allowing AI to choose a different module type.
@@ -80,7 +80,7 @@ PROMPT;
             throw new \moodle_exception('aifailed', 'local_coursestudio');
         }
         $generated = $response->get_response_data()['generatedcontent'] ?? '';
-        $generated = preg_replace('/\A\s*```(?:json)?\s*(.*?)\s*```\s*\z/is', '$1', $generated);
+        $generated = preg_replace('/\A\s*\x60{3}(?:json)?\s*(.*?)\s*\x60{3}\s*\z/is', '$1', $generated);
         $decoded = json_decode($generated, true, 16, JSON_THROW_ON_ERROR);
         if (!is_array($decoded) || !array_is_list($decoded)) {
             throw new \moodle_exception('aifailed', 'local_coursestudio');

@@ -57,8 +57,12 @@ if (!$sections) {
 }
 // Reopening the course workspace returns to the last saved accessible section.
 $defaultsection = (int) array_key_first($sections);
-$latest = $DB->get_records(draft_store::TABLE, ['userid' => $userid, 'courseid' => $courseid],
-    'timemodified DESC, id DESC', 'id, sectionid');
+$latest = $DB->get_records(
+    draft_store::TABLE,
+    ['userid' => $userid, 'courseid' => $courseid],
+    'timemodified DESC, id DESC',
+    'id, sectionid'
+);
 foreach ($latest as $record) {
     foreach ($sections as $number => $info) {
         if ((int) $info->id === (int) $record->sectionid) {
@@ -138,18 +142,32 @@ if (data_submitted()) {
         $saved = $load();
         $state = $saved['data'];
         $revision = $saved['revision'];
-        if (required_param('sectionid', PARAM_INT) !== $sectionid ||
-                required_param('revision', PARAM_INT) !== $revision) {
+        if (
+            required_param('sectionid', PARAM_INT) !== $sectionid ||
+                required_param('revision', PARAM_INT) !== $revision
+        ) {
             throw new moodle_exception('staledraft', $component);
         }
 
         // Only the editable fields are accepted from the browser. History is server-owned.
-        $state['subject'] = blueprint::text(optional_param('subject', '', PARAM_TEXT), 254,
-            get_string('validation_subject', 'local_coursestudio'), false);
-        $state['description'] = blueprint::text(optional_param('description', '', PARAM_TEXT), 6000,
-            get_string('validation_description', 'local_coursestudio'), false);
-        $state['brief'] = blueprint::text(optional_param('brief', '', PARAM_TEXT), 16000,
-            get_string('validation_instructions', 'local_coursestudio'), false);
+        $state['subject'] = blueprint::text(
+            optional_param('subject', '', PARAM_TEXT),
+            254,
+            get_string('validation_subject', 'local_coursestudio'),
+            false
+        );
+        $state['description'] = blueprint::text(
+            optional_param('description', '', PARAM_TEXT),
+            6000,
+            get_string('validation_description', 'local_coursestudio'),
+            false
+        );
+        $state['brief'] = blueprint::text(
+            optional_param('brief', '', PARAM_TEXT),
+            16000,
+            get_string('validation_instructions', 'local_coursestudio'),
+            false
+        );
         $chosenactivities = array_values(array_unique(optional_param_array('activities', [], PARAM_PLUGIN)));
         $chosenresources = array_values(array_unique(optional_param_array('resources', [], PARAM_PLUGIN)));
         // Retain types that were already saved but have subsequently been disabled.
@@ -161,16 +179,26 @@ if (data_submitted()) {
             array_diff($state['resources'], array_keys($resourceoptions)),
             $chosenresources
         )));
-        if (array_diff($chosenactivities, array_keys($activityoptions)) ||
-                array_diff($chosenresources, array_keys($resourceoptions))) {
+        if (
+            array_diff($chosenactivities, array_keys($activityoptions)) ||
+                array_diff($chosenresources, array_keys($resourceoptions))
+        ) {
             throw new moodle_exception('invalidactivity', $component);
         }
         foreach ($state['items'] as $i => &$item) {
             // The module type is immutable for this row; changing it cannot be forged by a form submission.
-            $item['title'] = blueprint::text(required_param('title' . $i, PARAM_TEXT), 254,
-                get_string('validation_title', 'local_coursestudio'), false);
-            $item['instructions'] = blueprint::text(required_param('content' . $i, PARAM_TEXT), 3000,
-                get_string('validation_content', 'local_coursestudio'), false);
+            $item['title'] = blueprint::text(
+                required_param('title' . $i, PARAM_TEXT),
+                254,
+                get_string('validation_title', 'local_coursestudio'),
+                false
+            );
+            $item['instructions'] = blueprint::text(
+                required_param('content' . $i, PARAM_TEXT),
+                3000,
+                get_string('validation_content', 'local_coursestudio'),
+                false
+            );
         }
         unset($item);
         $requested = array_values(array_merge($chosenactivities, $chosenresources));
@@ -244,8 +272,13 @@ if (data_submitted()) {
                     throw new moodle_exception('aiunavailable', $component);
                 }
                 $generated = ai_author::generate(
-                    $aimanager, $context->id, $userid, $coursecontext, $state,
-                    [$item['activity']], [$item]
+                    $aimanager,
+                    $context->id,
+                    $userid,
+                    $coursecontext,
+                    $state,
+                    [$item['activity']],
+                    [$item]
                 );
                 $state['items'][$row] = $generated[0];
             }
@@ -304,8 +337,10 @@ if (data_submitted()) {
             $item = $state['history'][$row];
             $cmid = required_param('linkcm' . $row, PARAM_INT);
             $cm = get_fast_modinfo($course)->get_cm($cmid);
-            if ((int) $cm->section !== $sectionid || $cm->modname !== $item['activity'] ||
-                    !$cm->uservisible || !isset($options[$item['activity']])) {
+            if (
+                (int) $cm->section !== $sectionid || $cm->modname !== $item['activity'] ||
+                    !$cm->uservisible || !isset($options[$item['activity']])
+            ) {
                 throw new moodle_exception('invalidactivity', $component);
             }
             if (in_array($cmid, array_map('intval', array_column($state['history'], 'cmid')), true)) {
@@ -433,8 +468,10 @@ foreach ($state['history'] as $i => $item) {
         ]))->out(false);
         $candidates = [];
         foreach ($cms as $cm) {
-            if ($cm->uservisible && (int) $cm->section === $sectionid && $cm->modname === $type &&
-                    !in_array((int) $cm->id, $used, true)) {
+            if (
+                $cm->uservisible && (int) $cm->section === $sectionid && $cm->modname === $type &&
+                    !in_array((int) $cm->id, $used, true)
+            ) {
                 $candidates[$cm->id] = format_string($cm->name);
             }
         }

@@ -22,8 +22,6 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Include personal authoring drafts only in authorised, non-anonymised user-data backups.
  */
@@ -34,8 +32,10 @@ class backup_local_coursestudio_plugin extends backup_local_plugin {
      * @return backup_plugin_element|null
      */
     protected function define_section_plugin_structure() {
-        if (!$this->get_setting_value('users') || !$this->get_setting_value('userinfo') ||
-                $this->get_setting_value('anonymize')) {
+        if (
+            !$this->get_setting_value('users') || !$this->get_setting_value('userinfo') ||
+                $this->get_setting_value('anonymize')
+        ) {
             return null;
         }
         $plugin = $this->get_plugin_element();

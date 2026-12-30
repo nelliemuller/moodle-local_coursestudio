@@ -59,11 +59,15 @@ final class backup_restore_test extends \advanced_testcase {
         } finally {
             $lock->release();
         }
-        foreach ([[false, false, false], [true, true, false], [true, false, false], [true, false, true]]
-                as [$includeusers, $anonymize, $preexisting]) {
+        $cases = [[false, false, false], [true, true, false], [true, false, false], [true, false, true]];
+        foreach ($cases as [$includeusers, $anonymize, $preexisting]) {
             $bc = new \backup_controller(
-                \backup::TYPE_1COURSE, $course->id, \backup::FORMAT_MOODLE,
-                \backup::INTERACTIVE_NO, \backup::MODE_GENERAL, $USER->id
+                \backup::TYPE_1COURSE,
+                $course->id,
+                \backup::FORMAT_MOODLE,
+                \backup::INTERACTIVE_NO,
+                \backup::MODE_GENERAL,
+                $USER->id
             );
             try {
                 $bc->get_plan()->get_setting('users')->set_value($includeusers);
@@ -91,8 +95,12 @@ final class backup_restore_test extends \advanced_testcase {
                 }
             }
             $rc = new \restore_controller(
-                $backupid, $target->id, \backup::INTERACTIVE_NO,
-                \backup::MODE_GENERAL, $USER->id, \backup::TARGET_EXISTING_ADDING
+                $backupid,
+                $target->id,
+                \backup::INTERACTIVE_NO,
+                \backup::MODE_GENERAL,
+                $USER->id,
+                \backup::TARGET_EXISTING_ADDING
             );
             try {
                 $rc->execute_precheck();

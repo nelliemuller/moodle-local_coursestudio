@@ -22,8 +22,6 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Restore private drafts for mapped authors and sections without overwriting live work.
  */
@@ -71,8 +69,10 @@ class restore_local_coursestudio_plugin extends restore_local_plugin {
         foreach ($this->pending as $record) {
             $userid = $record['userid'];
             $sectionid = $record['sectionid'];
-            if (!$DB->record_exists('user', ['id' => $userid, 'deleted' => 0]) ||
-                    !$DB->record_exists('course_sections', ['id' => $sectionid, 'course' => $courseid])) {
+            if (
+                !$DB->record_exists('user', ['id' => $userid, 'deleted' => 0]) ||
+                    !$DB->record_exists('course_sections', ['id' => $sectionid, 'course' => $courseid])
+            ) {
                 continue;
             }
             try {

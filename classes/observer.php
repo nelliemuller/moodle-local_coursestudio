@@ -26,9 +26,9 @@ namespace local_coursestudio;
 
 use local_coursestudio\local\draft_store;
 
-defined('MOODLE_INTERNAL') || die();
-
-/** Remove private drafts when their parent records are deleted. */
+/**
+ * Remove private drafts when their parent records are deleted.
+ */
 final class observer {
     /**
      * Delete drafts for a deleted course.

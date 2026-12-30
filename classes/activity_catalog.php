@@ -24,9 +24,9 @@
 
 namespace local_coursestudio;
 
-defined('MOODLE_INTERNAL') || die();
-
-/** Activity types available to the current author. */
+/**
+ * Activity types available to the current author.
+ */
 final class activity_catalog {
     /**
      * Return enabled module types the author can add in the given context.
@@ -41,9 +41,11 @@ final class activity_catalog {
 
         $options = [];
         foreach ($DB->get_records('modules', ['visible' => 1], 'name', 'id, name') as $module) {
-            if (!\core_component::get_plugin_directory('mod', $module->name)
+            if (
+                !\core_component::get_plugin_directory('mod', $module->name)
                     || !has_capability('mod/' . $module->name . ':addinstance', $context)
-                    || ($course && !course_allowed_module($course, $module->name))) {
+                    || ($course && !course_allowed_module($course, $module->name))
+            ) {
                 continue;
             }
             $options[$module->name] = get_string('modulename', 'mod_' . $module->name);
