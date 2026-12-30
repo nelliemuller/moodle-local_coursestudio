@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          path: plugin
+          path: coursestudio
           persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
@@ -20,13 +20,9 @@ jobs:
       - name: Install matching checker
         run: composer create-project -n --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci 4.5.13
       - name: Apply automated Moodle fixes in disposable checkout
-        run: |
-          set +e
-          ci/vendor/bin/phpcbf --standard=moodle plugin
-          rc=$?
-          set -e
-          if [ "$rc" -gt 2 ]; then exit "$rc"; fi
+        continue-on-error: true
+        run: ci/vendor/bin/phpcbf --standard=moodle --warning-severity=1 coursestudio
       - name: Show patch for review
-        run: git -C plugin diff --no-ext-diff --binary
+        run: git -C coursestudio diff --no-ext-diff --binary
       - name: Check remaining coding standards violations
-        run: ci/vendor/bin/phpcs --standard=moodle -s plugin
+        run: ci/vendor/bin/phpcs --standard=moodle --warning-severity=1 -s coursestudio
