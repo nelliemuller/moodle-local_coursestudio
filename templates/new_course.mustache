@@ -1,0 +1,77 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_coursestudio/new_course
+
+    New-course wizard. Select controls are rendered by Moodle's HTML writer.
+
+    Example context (json):
+    {"url":"/local/coursestudio/index.php","sesskey":"example","review":false}
+}}
+<form action="{{url}}" method="post" class="mb-5">
+    <label for="id_category">{{#str}}legacy_course_category, local_coursestudio{{/str}}</label>
+    {{{categoryselect}}}
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    {{^review}}
+        <label for="id_unitcount">{{#str}}legacy_number_of_units, local_coursestudio{{/str}}</label>
+        {{{unitselect}}}
+        {{#acceptedpolicy}}
+            <p>{{#str}}aidisclosure, local_coursestudio{{/str}}</p>
+            {{#brief}}{{> local_coursestudio/field }}{{/brief}}
+            <button type="submit" name="action" value="generate" class="btn btn-primary me-2">{{#str}}legacy_generate_draft_with_ai, local_coursestudio{{/str}}</button>
+        {{/acceptedpolicy}}
+        {{^acceptedpolicy}}
+            {{#hasai}}
+                <h2>{{#str}}aiusagepolicy, core_ai{{/str}}</h2>
+                {{{policyhtml}}}
+                <button type="submit" name="action" value="acceptpolicy" class="btn btn-primary me-2">{{#str}}legacy_accept_ai_policy, local_coursestudio{{/str}}</button>
+            {{/hasai}}
+            {{^hasai}}<p>{{#str}}legacy_moodle_has_no_enabled_provider_for_generate_t, local_coursestudio{{/str}}</p>{{/hasai}}
+        {{/acceptedpolicy}}
+        <button type="submit" name="action" value="manual" class="btn btn-secondary">{{#str}}legacy_start_with_blank_units, local_coursestudio{{/str}}</button>
+    {{/review}}
+    {{#review}}
+        <input type="hidden" name="unitcount" value="{{unitcount}}">
+        <h2>{{#str}}legacy_review_your_course, local_coursestudio{{/str}}</h2>
+        <p>{{#str}}legacy_plan_multiple_additional_activities_and_resou, local_coursestudio{{/str}}</p>
+        {{#coursefields}}{{> local_coursestudio/field }}{{/coursefields}}
+        {{#units}}
+            <fieldset class="border rounded p-3 mb-4">
+                <legend class="float-none w-auto px-2">{{legend}}</legend>
+                {{#fields}}{{> local_coursestudio/field }}{{/fields}}
+                <h3>{{#str}}legacy_additional_activities_and_resources, local_coursestudio{{/str}}</h3>
+                <div id="{{selectid}}-container">
+                    <label for="{{selectid}}" class="d-block">{{#str}}legacy_select_activities_and_resources, local_coursestudio{{/str}}</label>
+                    {{{selecthtml}}}
+                </div>
+                <p class="form-text">{{#str}}legacy_select_up_to_ten_different_activities_or_reso, local_coursestudio{{/str}}</p>
+                {{#details}}
+                    <input type="hidden" name="{{name}}" value="{{value}}">
+                {{/details}}
+            </fieldset>
+        {{/units}}
+        <button type="submit" name="action" value="build" class="btn btn-primary">{{#str}}legacy_create_hidden_moodle_course, local_coursestudio{{/str}}</button>
+    {{/review}}
+</form>
+{{^review}}
+    <h2>{{#str}}legacy_add_to_an_existing_course, local_coursestudio{{/str}}</h2>
+    <form action="{{existingurl}}" method="get" class="mb-4">
+        <label for="studio-course-id" class="d-block">{{#str}}legacy_course_id_the_number_at_the_end_of_the_course, local_coursestudio{{/str}}</label>
+        <input id="studio-course-id" name="id" type="number" min="2" required class="form-control w-auto mb-3">
+        <button type="submit" class="btn btn-secondary">{{#str}}legacy_choose_activities, local_coursestudio{{/str}}</button>
+    </form>
+{{/review}}

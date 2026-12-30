@@ -1,0 +1,127 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_coursestudio/section_workspace
+
+    Course-section authoring workspace. Only core-rendered select and policy HTML is unescaped.
+
+    Example context (json):
+    {"courseurl":"/course/view.php?id=2","url":"/local/coursestudio/activities.php?id=2","sesskey":"example","sectionid":2,"revision":1,"sectionname":"Topic 1","position":"1 of 2","hasnext":true}
+}}
+<a href="{{courseurl}}">{{#str}}opencourse, local_coursestudio{{/str}}</a>
+<p class="mt-3">{{#str}}sectionhelp, local_coursestudio{{/str}}</p>
+
+<form method="post" action="{{url}}" class="mb-4">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="sectionid" value="{{sectionid}}">
+    <input type="hidden" name="revision" value="{{revision}}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border rounded p-3 mb-3">
+        <button type="submit" name="studioaction" value="previous" class="btn btn-outline-secondary"{{^hasprevious}} disabled{{/hasprevious}}>‹ {{#str}}previoussection, local_coursestudio{{/str}}</button>
+        <div class="text-center">
+            <h2 class="h4 mb-1">{{sectionname}}</h2>
+            <small>{{position}}</small>
+        </div>
+        <button type="submit" name="studioaction" value="next" class="btn btn-outline-secondary"{{^hasnext}} disabled{{/hasnext}}>{{#str}}nextsection, local_coursestudio{{/str}} ›</button>
+    </div>
+    <h3>{{#str}}overview, local_coursestudio{{/str}}</h3>
+    <div class="row g-2 mb-3">
+        {{#overview}}
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="border rounded p-2 h-100">
+                    <button type="submit" name="rowaction" value="navigate_{{number}}" class="btn btn-outline-secondary"{{#current}} aria-current="step"{{/current}}>{{name}}</button>
+                    <div class="small">{{status}}</div>
+                </div>
+            </div>
+        {{/overview}}
+    </div>
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            {{#fields}}{{> local_coursestudio/field }}{{/fields}}
+        </div>
+        <div class="col-12 col-md-6">
+            {{#selectors}}
+                <div class="mb-3" id="{{id}}-container">
+                    <label for="{{id}}" class="d-block">{{label}}</label>
+                    {{{selecthtml}}}
+                    {{#unavailable}}<p class="text-warning">{{#str}}unavailabletype, local_coursestudio{{/str}}</p>{{/unavailable}}
+                </div>
+            {{/selectors}}
+        </div>
+    </div>
+    <details{{#briefopen}} open{{/briefopen}}>
+        <summary>{{#str}}instructions, local_coursestudio{{/str}}</summary>
+        {{#brief}}{{> local_coursestudio/field }}{{/brief}}
+    </details>
+    {{#acceptedpolicy}}<p class="form-text">{{#str}}aidisclosure, local_coursestudio{{/str}}</p>{{/acceptedpolicy}}
+    {{^acceptedpolicy}}
+        {{#hasai}}
+            <h3>{{#str}}aiusagepolicy, core_ai{{/str}}</h3>
+            {{{policyhtml}}}
+            <button type="submit" name="studioaction" value="acceptpolicy" class="btn btn-outline-secondary">{{#str}}acceptpolicy, local_coursestudio{{/str}}</button>
+        {{/hasai}}
+        {{^hasai}}<p class="form-text">{{#str}}aiunavailable, local_coursestudio{{/str}}</p>{{/hasai}}
+    {{/acceptedpolicy}}
+    <div class="d-flex flex-wrap gap-2 my-3">
+        {{#acceptedpolicy}}<button type="submit" name="studioaction" value="generate" class="btn btn-primary">{{#str}}generate, local_coursestudio{{/str}}</button>{{/acceptedpolicy}}
+        <button type="submit" name="studioaction" value="manual" class="btn btn-outline-secondary">{{#str}}manual, local_coursestudio{{/str}}</button>
+        <button type="submit" name="studioaction" value="save" class="btn btn-outline-secondary">{{#str}}save, local_coursestudio{{/str}}</button>
+    </div>
+    <p class="form-text">{{#str}}savehelp, local_coursestudio{{/str}}</p>
+    {{#hasitems}}
+        <h3>{{#str}}review, local_coursestudio{{/str}}</h3>
+        <div class="row g-3 mb-3">
+            {{#items}}
+                <div class="col-12 col-lg-6">
+                    <fieldset class="border rounded p-3 h-100">
+                        <legend class="float-none w-auto fs-6">{{type}}</legend>
+                        <p class="form-text">{{setup}}</p>
+                        {{^available}}<p class="text-warning">{{#str}}unavailabletype, local_coursestudio{{/str}}</p>{{/available}}
+                        {{#fields}}{{> local_coursestudio/field }}{{/fields}}
+                        <div class="d-flex flex-wrap gap-2">
+                            {{#canrefine}}<button type="submit" name="rowaction" value="refine_{{index}}" class="btn btn-outline-secondary">{{#str}}refine, local_coursestudio{{/str}}</button>{{/canrefine}}
+                            {{#available}}<button type="submit" name="rowaction" value="duplicate_{{index}}" class="btn btn-outline-secondary">{{#str}}duplicate, local_coursestudio{{/str}}</button>{{/available}}
+                            <button type="submit" name="rowaction" value="remove_{{index}}" class="btn btn-outline-secondary">{{#str}}remove, local_coursestudio{{/str}}</button>
+                        </div>
+                    </fieldset>
+                </div>
+            {{/items}}
+        </div>
+        <button type="submit" name="studioaction" value="insert" class="btn btn-primary">{{insertlabel}}</button>
+        <p class="form-text mb-3">{{#str}}nativehelp, local_coursestudio{{/str}}</p>
+    {{/hasitems}}
+    <h3>{{#str}}history, local_coursestudio{{/str}}</h3>
+    {{^history}}<p>{{#str}}emptyhistory, local_coursestudio{{/str}}</p>{{/history}}
+    {{#history}}
+        <details class="border rounded p-3 mb-2">
+            <summary>{{title}} · {{type}}</summary>
+            <p class="text-break">{{{contenthtml}}}</p>
+            {{#message}}<p>{{message}}</p>{{/message}}
+            {{#activityurl}}<a href="{{activityurl}}" class="btn btn-outline-secondary">{{#str}}openactivity, local_coursestudio{{/str}}</a>{{/activityurl}}
+            {{#setupurl}}
+                <button type="submit" name="rowaction" value="editpending_{{index}}" class="btn btn-outline-secondary">{{#str}}editpending, local_coursestudio{{/str}}</button>
+                <a href="{{setupurl}}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary">{{#str}}opensetup, local_coursestudio{{/str}}</a>
+                {{#linkselect}}
+                    <div class="mt-2">
+                        <label for="linkcm{{index}}">{{#str}}linkexisting, local_coursestudio{{/str}}</label>
+                        {{{linkselect}}}
+                        <button type="submit" name="rowaction" value="link_{{index}}" class="btn btn-outline-secondary">{{#str}}linkactivity, local_coursestudio{{/str}}</button>
+                    </div>
+                {{/linkselect}}
+            {{/setupurl}}
+        </details>
+    {{/history}}
+</form>
