@@ -83,7 +83,8 @@ final class draft_store_test extends \advanced_testcase {
             }
         }
         $context = \context_course::instance($course->id);
-        $this->assertContains($context->id, provider::get_contexts_for_userid($teacher->id)->get_contextids());
+        $contextids = provider::get_contexts_for_userid($teacher->id)->get_contextids();
+        $this->assertSame([(int) $context->id], array_map('intval', array_values($contextids)));
         provider::delete_data_for_user(new \core_privacy\local\request\approved_contextlist(
             $teacher,
             'local_coursestudio',

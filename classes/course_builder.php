@@ -311,6 +311,8 @@ final class course_builder {
             $data->forcesubscribe = 0;
             $data->trackingtype = 1;
             $data->assessed = 0;
+            $data->cmidnumber = '';
+            $data->grade_forum = 0;
             $data->maxattachments = 0;
             $data->maxbytes = 0;
         }
