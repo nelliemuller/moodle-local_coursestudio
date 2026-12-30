@@ -20,7 +20,14 @@
     New-course wizard. Select controls are rendered by Moodle's HTML writer.
 
     Example context (json):
-    {"url":"/local/coursestudio/index.php","sesskey":"example","review":false}
+    {
+        "url": "/local/coursestudio/index.php",
+        "existingurl": "/local/coursestudio/activities.php",
+        "sesskey": "example",
+        "review": false,
+        "categoryselect": "<select id=\"id_category\" name=\"category\" class=\"form-select\"><option value=\"1\">Sample category</option></select>",
+        "unitselect": "<select id=\"id_unitcount\" name=\"unitcount\" class=\"form-select\"><option value=\"4\">4</option></select>"
+    }
 }}
 <form action="{{url}}" method="post" class="mb-5">
     <label for="id_category">{{#str}}legacy_course_category, local_coursestudio{{/str}}</label>
